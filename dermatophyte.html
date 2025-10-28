@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Dermatophytes – ชุดแบบทดสอบ (TH)</title>
+<style>
+  :root{--bg:#0f172a;--card:#111827;--ink:#e5e7eb;--muted:#94a3b8;--accent:#22d3ee;--good:#22c55e;--bad:#ef4444;--warn:#f59e0b}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Inter,Helvetica,Arial,sans-serif;background:linear-gradient(180deg,#0b1220,#0e1526);color:var(--ink)}
+  header{position:sticky;top:0;background:#0b1220cc;backdrop-filter:blur(6px);border-bottom:1px solid #1f2937;z-index:10}
+  .wrap{max-width:1100px;margin:0 auto;padding:18px}
+  h1{font-size:clamp(20px,2.8vw,34px);margin:8px 0 2px}
+  .tabs{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+  .tab{padding:10px 14px;border:1px solid #1f2937;border-radius:10px;background:#0b1324;color:#cbd5e1;cursor:pointer}
+  .tab.active{border-color:#0ea5e9;background:#0b2436;box-shadow:0 0 0 2px #0ea5e933 inset;color:#e2e8f0}
+  .card{background:var(--card);border:1px solid #1f2937;border-radius:14px;padding:18px;margin:16px 0;box-shadow:0 10px 30px #0004}
+  .grid{display:grid;gap:12px}
+  .grid.cols-2{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+  .muted{color:var(--muted)}
+  select,button,input[type="radio"]{accent-color:#06b6d4}
+  select{width:100%;padding:8px 10px;border-radius:10px;border:1px solid #334155;background:#0b1320;color:#e2e8f0}
+  button{background:#0ea5e9;border:none;padding:10px 14px;border-radius:10px;color:#001018;font-weight:700;cursor:pointer}
+  button.secondary{background:#0b1728;color:#e2e8f0;border:1px solid #1f2937}
+  .pill{display:inline-block;padding:4px 10px;border-radius:999px;border:1px solid #1f2937;background:#0b1320;color:#a5b4fc;font-size:12px}
+  .row{display:flex;align-items:center;gap:8px}
+  .k{font-weight:700;color:#67e8f9}
+  .ok{color:var(--good)}
+  .ng{color:var(--bad)}
+  .warn{color:var(--warn)}
+  .qcard{border:1px dashed #334155;padding:14px;border-radius:12px}
+  .choices{display:grid;gap:8px;margin-top:10px}
+  .choice{padding:10px;border:1px solid #293241;border-radius:10px;cursor:pointer;background:#0a1120}
+  .choice.correct{border-color:#14532d;background:#052014}
+  .choice.wrong{border-color:#7f1d1d;background:#1a0b0b}
+  .hide{display:none}
+  .tag{font-size:11px;opacity:.9;color:#a5b4fc;margin-left:6px}
+  .answer{border-left:3px solid #334155;padding-left:10px;margin-top:8px;color:#cbd5e1}
+  .inline-kbd{display:inline-block;border:1px solid #334155;border-bottom-width:3px;padding:2px 6px;border-radius:6px;background:#0b1320;color:#e5e7eb;font:600 12px/1 system-ui}
+  .siteGrid{display:grid;grid-template-columns:1.6fr 1fr;gap:10px;align-items:center}
+  .siteGrid h4{margin:0}
+  .scorebox{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+  .badge{padding:6px 10px;border-radius:10px;background:#062334;border:1px solid #0ea5e9;color:#7dd3fc}
+  .mini{font-size:12px}
+  footer{opacity:.7;text-align:center;padding:26px}
+  details{background:#0b1320;border:1px solid #1f2937;border-radius:10px;padding:8px}
+  summary{cursor:pointer;color:#7dd3fc}
+</style>
+</head>
+<body>
+<header>
+  <div style="margin:10px 0;">
+    <a href="index.html" style="display:inline-block;padding:8px 14px;background:#0b2436;border:1px solid #0ea5e9;border-radius:10px;color:#7dd3fc;text-decoration:none;font-weight:600;">🏠กลับไปหน้าแรก</a>
+  </div>
+  <div class="wrap">
+    <h1>Dermatophytes – ชุดแบบทดสอบ (ภาษาไทย)</h1>
+    <div class="muted">สี่โหมดในหน้าเดียว: · <span class="pill">MCQ 1</span> · <span class="pill">MCQ 2</span> · <span class="pill">True/False</span></div>
+    <div class="tabs" id="tabs"></div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section id="mode-mcq1" class="card hide"></section>
+  <section id="mode-mcq2" class="card hide"></section>
+  <section id="mode-tf" class="card hide"></section>
+  <section class="card">
+    <details>
+      <summary>📝 วิธีใช้</summary>
+      <ul>
+        <li>MCQ แยกเป็นสองชุด: <b>MCQ 1</b> และ <b>MCQ 2</b></li>
+      </ul>
+    </details>
+  </section>
+</main>
+
+<footer class="muted">© 2025 – Vet Microbiology Drill</footer>
+
+<script defer>
+/* ---------- utils ---------- */
+function shuffle(arr){ const a=arr.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]} return a; }
+
+
+/* ---------- MCQ datasets: ใช้ชื่อ mcq1/mcq2 เท่านั้น ---------- */
+/***********************
+ * MCQ — Yeasts & Dimorphic Fungi (Verified from slides only)
+ * Scope:
+ *  - Pathogenic yeasts: Malassezia, Candida, Cryptococcus
+ *  - Thermal dimorphic fungi: Histoplasma, Talaromyces marneffei, Sporothrix
+ * Format: 5 choices, a = correct index, why = short rationale
+ ***********************/
+ const mcq1 = [
+{q:"โรคติดเชื้อราใดต่อไปนี้ที่ถูกจัดอยู่ในกลุ่ม Zoonotic Fungal Diseases (โรคเชื้อราจากสัตว์สู่คน)?",
+   choices:["Tinea Versicolor","Tinea Nigra","Sporotrichosis","Candidiasis","Aspergillosis"],
+   a:2,
+   why:"Zoonotic fungal diseases ที่เน้นคือ Ringworm (Dermatophytosis) และ Sporotrichosis (*Sporothrix schenckii*)."},
+  {q:"เชื้อรากลุ่ม Dermatophytes ก่อโรคโดยการโคโลไนซ์ที่ส่วนใดของโฮสต์?",
+   choices:["เนื้อเยื่อที่มีชีวิต","ชั้นหนังแท้","ชั้น Stratum basale","ชั้นนอกสุดของผิวหนัง (Stratum corneum)","อวัยวะภายใน"],
+   a:3,
+   why:"Dermatophytes ไม่รุกรานเนื้อเยื่อที่มีชีวิต แต่ชอบชั้นเคราติน – Stratum corneum และอวัยวะผิวภายนอกที่มีเคราติน."},
+  {q:"Dermatophytes ถูกจัดอยู่ในไฟลัมใด?",
+   choices:["Basidiomycota","Zygomycota","Ascomycota","Deuteromycota","Chytridiomycota"],
+   a:2,
+   why:"สไลด์ระบุชัดว่า Dermatophytes อยู่ใน Ascomycota."},
+  {q:"คุณสมบัติสำคัญที่เกี่ยวข้องกับการก่อโรคของ Dermatophytes คืออะไร?",
+   choices:["Thermophilic","Keratinophilic","Lipophilic","Histophilic","Dimorphic"],
+   a:1,
+   why:"เป็นเชื้อรา keratinophilic ได้สารอาหารจากวัสดุเคราติน."},
+  {q:"ข้อใดไม่ใช่ Dermatophytosis (กลาก)?",
+   choices:["Tinea capitis","Tinea corporis","Tinea versicolor","Tinea pedis","Tinea cruris"],
+   a:2,
+   why:"Dermatophytosis ไม่รวม Tinea versicolor และ Tinea nigra."},
+  {q:"Groin ringworm มีชื่อทางการแพทย์ว่าอะไร?",
+   choices:["Tinea corporis","Tinea pedis","Tinea manuum","Tinea barbae","Tinea cruris"],
+   a:4,
+   why:"Tinea cruris = jock itch (groin)."},
+  {q:"Tinea capitis ชนิดรุนแรงเป็นก้อนนุ่มมีหนองซึม อาจเป็นแผลเป็นและศีรษะล้านถาวร เรียกว่าอะไร?",
+   choices:["Tinea favosa","Kerion","Favus","Gray Patch","Tinea manuum"],
+   a:1,
+   why:"Kerion = severe inflammatory form ของ Tinea capitis."},
+  {q:"Tinea unguium หรือ Onychomycosis หมายถึงการติดเชื้อที่ใด?",
+   choices:["หนังศีรษะ","ใบหน้า","เล็บ","หนวดเครา","มือ"],
+   a:2,
+   why:"Tinea unguium = เล็บ (onychomycosis)."},
+  {q:"เชื้อรา Dermatophytes สร้างเอนไซม์ใดเพื่อรุกรานเนื้อเยื่อเคราติน?",
+   choices:["Protease","Lipase","Catalase","Keratinase","Amylase"],
+   a:3,
+   why:"keratinolytic enzyme = keratinase."},
+  {q:"Dermatophytids (Id lesion) คือปฏิกิริยาแบบใด?",
+   choices:["ติดเชื้อโดยตรง","พันธุกรรม","แพร่กระจายทางเลือดของเชื้อ","ภูมิแพ้","รุกรานลึก"],
+   a:3,
+   why:"เป็นปฏิกิริยาภูมิแพ้จากผลิตผลของเชื้อ กระจายทางเลือด; แผลมักไม่พบตัวเชื้อ."},
+
+  // Q11–Q20
+  {q:"ลักษณะเด่นของสกุล Microsporum คืออะไร?",
+   choices:["ติดเล็บและผิวหนังแต่ไม่ติดขน","มีแต่ไมโครคอนิเดียจำนวนมาก","ติดผิวหนังและขนแต่ไม่ติดเล็บ","สร้างแมคโครคอนิเดีย smooth-walled ที่หายาก","ไม่มีไมโครคอนิเดีย"],
+   a:2,
+   why:"Microsporum: skin & hair BUT not nail; macroconidia rough-walled เด่น."},
+  {q:"สกุล Epidermophyton มีลักษณะจำแนกสำคัญอย่างไร?",
+   choices:["macroconidia ผนังขรุขระจำนวนมาก","microconidia จำนวนมาก","ติดเล็บและผิวหนังแต่ไม่ติดขน","macroconidia เล็กกว่า *M. canis*","มีแต่ chlamydoconidia"],
+   a:2,
+   why:"Epidermophyton: nail & skin BUT not hair และไม่มี microconidia."},
+  {q:"สกุล Trichophyton มีคอนิเดียอย่างไร?",
+   choices:["มีเฉพาะ macroconidia ผนังเรียบจำนวนมาก","microconidia จำนวนมาก และ macroconidia ผนังเรียบที่หายาก","macroconidia ผนังขรุขระจำนวนมาก","ไม่มี microconidia","macroconidia clavate ผนังขรุขระ"],
+   a:1,
+   why:"Trichophyton: numerous microconidia; rare smooth-walled macroconidia."},
+  {q:"Anamorph (Imperfect stage) คือระยะใดของเชื้อรา?",
+   choices:["ไม่เจริญ","มี fruiting body","สืบพันธุ์แบบอาศัยเพศ","สืบพันธุ์แบบไม่อาศัยเพศ","เกิดจากเสื่อมสภาพในอาหารเลี้ยงเชื้อ"],
+   a:3,
+   why:"Anamorph = asexual stage; Teleomorph = sexual."},
+  {q:"Teleomorph ของ *Microsporum* คือสกุลใด?",
+   choices:["*Arthroderma*","*Epidermophyton*","*Nannizia*","*Trichophyton*","*Piedraia*"],
+   a:2,
+   why:"Teleomorph *Microsporum* = *Nannizia*; *Trichophyton* = *Arthroderma*."},
+  {q:"Dermatophyte ชนิด geophilic ที่สำคัญทางสัตวแพทย์คือ?",
+   choices:["*M. canis*","*T. verrucosum*","*T. ajelloi*","*T. rubrum*","*M. gypseum*"],
+   a:4,
+   why:"*Microsporum gypseum* คือ geophilic สำคัญในเวทแพทย์."},
+  {q:"ชนิดใดจัดเป็น Anthropophilic?",
+   choices:["*M. canis*","*T. verrucosum*","*M. gypseum*","*E. floccosum*","*M. nanum*"],
+   a:3,
+   why:"*Epidermophyton floccosum* เป็น anthropophilic."},
+  {q:"*M. canis* เป็น zoophilic dermatophyte ที่พบบ่อยในสัตว์ใด?",
+   choices:["โค แกะ","สุกร","กระต่าย-สัตว์ฟันแทะ","ม้า-ไก่","สุนัขและแมว"],
+   a:4,
+   why:"พบมากในสุนัขและแมว."},
+  {q:"*Microsporum canis* บน Mycobiotic agar มักให้ reverse pigment สีอะไร?",
+   choices:["ชมพู-แดง","ขาวนวล","เหลืองเข้ม","เขียวแอปเปิ้ล","ม่วงเข้ม"],
+   a:2,
+   why:"โคโลนีด้านล่างมักมี deep yellow pigment (แต่บางสายพันธุ์ไม่ให้สี)."},
+  {q:"ลักษณะเด่นของ *M. gypseum* ด้านการเจริญคือ?",
+   choices:["เจริญช้ามาก","downy-type","เจริญเร็ว (rapid growth)","ต้องการ Thiamine และ Inositol","เปลี่ยน DTM เป็นสีเหลือง"],
+   a:2,
+   why:"*M. gypseum* ขึ้นเร็ว ลักษณะ cottony/powdery."},
+
+  // Q21–Q30 การวินิจฉัย
+  {q:"น้ำยาที่นิยมใช้เตรียมตัวอย่างผิว/ผมเพื่อตรวจจุลทรรศน์โดยตรงคืออะไร?",
+   choices:["Safranin O","Gram stain","10–20% KOH","Lactophenol cotton blue","Methylene blue"],
+   a:2,
+   why:"Direct KOH 10–20% ช่วยละลาย keratin ให้เห็น hyphae/arthroconidia."},
+  {q:"สิ่งที่พบเมื่อเส้นใยแตกตัวในบริเวณติดเชื้อของโฮสต์คือ?",
+   choices:["Blastoconidia","Arthroconidia","Ascospores","Macroconidia","Microconidia"],
+   a:1,
+   why:"เส้นใยที่โตเต็มที่แตกเป็น rounded/barrel-shaped arthroconidia."},
+  {q:"Chlorazol Black E (CBE) ช่วยอย่างไรในการวินิจฉัย?",
+   choices:["ย้อมเฉพาะ sexual spore","ใช้กับผิวหนังเท่านั้น","ย้อมติดไคติน ป้องกันผลบวกลวงจากเส้นใยฝ้าย","ย้อมไขมันระหว่างเซลล์เคราติน","ทำให้เห็น Mosaic artifacts"],
+   a:2,
+   why:"CBE เป็น chitin-specific stain จึงลด false positive จากฝ้าย/elastic fibers."},
+  {q:"Mosaic artifacts ที่อาจเข้าใจผิดว่าเป็นเชื้อราเกิดจากอะไร?",
+   choices:["เชื้อราสร้างเม็ดสีน้ำตาล","ไขมันระหว่างเซลล์เคราติน","กลุ่ม arthroconidia ใต้เล็บ","เส้นใยเรืองแสงเขียว","การรุกรานแบบ Endothrix"],
+   a:1,
+   why:"เป็น lipid material ระหว่างเซลล์เคราตินเลียนแบบการติดเชื้อ."},
+  {q:"Wood’s lamp ให้ผลบวก (เรืองแสงเขียวแอปเปิ้ล) กับชนิดใดเด่น?",
+   choices:["*T. verrucosum*","*M. gypseum*","*T. tonsurans*","*T. schoenleinii*","*M. audouinii*"],
+   a:4,
+   why:"กลุ่มที่เรือง: *M. audouinii*, *M. ferrugineum*, บางสายพันธุ์ของ *M. canis*, *M. equinum*, *M. distortum*."},
+  {q:"ชนิดใดให้ Dull yellow fluorescence ภายใต้ Wood’s lamp?",
+   choices:["*M. canis*","*M. gypseum*","*T. schoenleinii*","*T. violaceum*","*E. floccosum*"],
+   a:2,
+   why:"*T. schoenleinii* ให้สีเหลืองหม่น (favus)."},
+  {q:"Ectothrix hair invasion คืออะไร?",
+   choices:["hyphae + ช่องว่างอากาศภายในเส้นผม","arthroconidia ภายในเส้นผม","chlamydoconidia ที่ปลายผม","arthroconidia อยู่ภายนอกเส้นผม","macroconidia มากที่รากผม"],
+   a:3,
+   why:"Ectothrix = สปอร์อยู่นอกแกนผม; Endothrix = สปอร์ในแกนผม."},
+  {q:"Endothrix พบเด่นในชนิดใด?",
+   choices:["*M. canis*","*M. gypseum*","*T. verrucosum*","*T. schoenleinii*","*T. tonsurans*"],
+   a:4,
+   why:"Endothrix classic: *T. tonsurans*, *T. violaceum*."},
+  {q:"Favus (Tinea favosa) เกิดจากเชื้อใด และพบโครงสร้างใดในเส้นผม?",
+   choices:["*T. tonsurans*; arthroconidia","*M. gypseum*; macroconidia","*T. mentagrophytes*; ectothrix spores","*T. schoenleinii*; hyphae และ air spaces","*T. violaceum*; endothrix spores"],
+   a:3,
+   why:"Favus: *T. schoenleinii* มี hyphae และช่องอากาศในแกนผม (honeycomb)."},
+  {q:"*M. audouinii* บนข้าว (rice grains) มีลักษณะอย่างไร?",
+   choices:["ขึ้นดีและสปอร์มาก","เม็ดสีแดงเข้ม","ขึ้นแย่มากหรือแทบไม่ขึ้น","reverse เหลืองเข้ม","สร้าง microconidia เป็นกลุ่ม"],
+   a:2,
+   why:"Growth on rice: very poor/absent ใช้แยกจาก *M. canis*."},
+
+  // Q31–Q40 เพาะเลี้ยง/โภชนาการ
+  {q:"อาหารเลี้ยงเชื้อหลักสำหรับเพาะ Dermatophytes คือ?",
+   choices:["Blood agar","MacConkey","Potato Dextrose Agar (PDA)","Sabouraud’s dextrose agar (SDA)","Chocolate agar"],
+   a:3,
+   why:"SDA หรือ Mycobiotic agar ที่ ~25°C."},
+  {q:"DTM (Dermatophyte Test Medium) จัดเป็น medium แบบใด?",
+   choices:["Non-selective","Enrich","Selective and differential","Transport","Enrichment broth"],
+   a:2,
+   why:"DTM ทั้งคัดเลือกและวินิจฉัยเบื้องต้นได้."},
+  {q:"เหตุที่ DTM เปลี่ยนสีเพราะ Dermatophytes สร้างอะไร?",
+   choices:["กรดไขมัน","carotenoid pigments","antibiotics","สารอัลคาไลน์","keratinase"],
+   a:3,
+   why:"Alkaline metabolites ทำให้ pH สูง ตัวชี้วัดจึงเปลี่ยนสี."},
+  {q:"ตัวชี้วัด (indicator) ใน DTM คืออะไร?",
+   choices:["Bromothymol blue","Methyl red","Litmus","Phenol red","Bromocresol purple"],
+   a:3,
+   why:"Phenol red เปลี่ยนเหลือง → ชมพู/แดง เมื่อ pH สูง."},
+  {q:"Hair Perforation Test ใช้แยก *T. mentagrophytes* กับ *T. rubrum* โดยดูอะไร?",
+   choices:["การสร้าง microconidia","เม็ดสีแดง","เอนไซม์รุกรานเส้นผม (wedge-like perforations)","ต้องการ inositol","macroconidia ผนังหนา"],
+   a:2,
+   why:"*T. mentagrophytes* ให้ wedge-shaped perforations; *T. rubrum* ไม่ให้."},
+  {q:"*T. mentagrophytes* var. *interdigitale* (anthropophilic, downy) ให้ Urease เป็นอย่างไร?",
+   choices:["Negative","Positive","Equivocal","Variable","ต้องใส่ Thiamine ก่อน"],
+   a:1,
+   why:"เอนไซม์ urease ให้ผลบวก."},
+  {q:"แยก *T. rubrum* (downy type) ออกจาก *T. mentagrophytes* var. *interdigitale* ได้จากอะไร?",
+   choices:["Hair perforation test","ความเร็วการเจริญ","เม็ดสีแดงบน Corn meal agar หรือ PDA","ectothrix invasion","ต้องการ inositol"],
+   a:2,
+   why:"*T. rubrum* สร้าง red pigment บน Corn meal/PDA; *interdigitale* ไม่สร้าง."},
+  {q:"*T. verrucosum* ต้องการสารอะไร (Trichophyton agar no.3)?",
+   choices:["Nicotinic acid เท่านั้น","Histidine","Thiamine และ Inositol","Thiamine เท่านั้น","Ammonium nitrate"],
+   a:2,
+   why:"ต้องเสริม thiamine + inositol; เจริญช้ามากและที่ 37°C."},
+  {q:"*T. equinum* var. *equinum* (ยุโรป/US) ต้องการอะไรในการเจริญ?",
+   choices:["Thiamine","Inositol","Histidine","Nicotinic acid","ไม่ต้องการพิเศษ"],
+   a:3,
+   why:"ต้อง nicotinic acid (Trichophyton no.5)."},
+  {q:"*Epidermophyton floccosum* เพาะเลี้ยงมีลักษณะสำคัญใด?",
+   choices:["เจริญเร็ว","มี Pleomorphism และไวต่ออุณหภูมิต่ำ","ไม่สร้าง chlamydoconidia","microconidia มาก","ต้องบ่ม 37°C"],
+   a:1,
+   why:"slow growth, pleomorphism, chlamydoconidia ใน old culture, sensitive to low temp."},
+
+  // Q41–Q50 การรักษา/ป้องกัน
+  {q:"ยาต้านเชื้อราชนิดรับประทานที่ใช้รักษา mycosis (หนึ่งในตัวเลือก) คือ?",
+   choices:["Chlorhexidine ointment","Clotrimazole cream","Enilconazole cream","Griseofulvin","Thiabendazole solution"],
+   a:3,
+   why:"Oral: Griseofulvin, Itraconazole, Ketoconazole, Terbinafine."},
+  {q:"ข้อใดเป็นยาต้านเชื้อราชนิดทาภายนอก?",
+   choices:["Ketoconazole (ชนิดรับประทาน)","Itraconazole","Terbinafine cream","Griseofulvin","Nicotinic acid"],
+   a:2,
+   why:"Topical: Terbinafine, Clotrimazole, Miconazole, Chlorhexidine ointment."},
+  {q:"วัตถุประสงค์หลักของวัคซีน *M. canis* ในแมวคือ?",
+   choices:["กำจัดเชื้อทั้งหมด","ทดแทนยารับประทาน","ลดความรุนแรงของอาการทางคลินิก","ใช้เฉพาะท้อง/อายุน้อยกว่า 4 เดือน","คงผลนานหลายปี"],
+   a:2,
+   why:"ช่วยลดความรุนแรงของรอยโรค ไม่ได้กำจัดเชื้อทั้งหมด."},
+  {q:"วัคซีนเชื้อมีชีวิต (LFT-130) ของ *T. verrucosum* ใช้ลดอุบัติการณ์โรคในสัตว์ใด (ยุโรปตะวันออก/สแกนดิเนเวีย)?",
+   choices:["สุกร","สุนัข","แมว","โค","ม้า"],
+   a:3,
+   why:"ใช้ในโค เพื่อลด ringworm ในฟาร์ม."},
+  {q:"ควบคุมเชื้อในสิ่งแวดล้อมเพราะ arthroconidia อยู่รอดนาน ควรใช้อะไร?",
+   choices:["น้ำร้อนอย่างเดียว","แอลกอฮอล์ 70% เท่านั้น","สบู่อ่อน ๆ","คลอรีนฟอกขาว/benzalkonium chloride","เพิ่มความชื้นสูง"],
+   a:3,
+   why:"ไวต่อ disinfectants ทั่วไป เช่น chlorine bleach, benzalkonium chloride แต่ต้องเก็บเศษเคราตินก่อน."},
+  {q:"ชนิดใดเป็น Zoonotic และเป็นสาเหตุ ringworm ในโค?",
+   choices:["*M. canis*","*M. nanum*","*T. tonsurans*","*T. verrucosum*","*E. floccosum*"],
+   a:3,
+   why:"*T. verrucosum* เป็นเชื้อหลักในโค และติดต่อสู่คนได้."},
+  {q:"*M. canis* var. *distortum* ต่างจาก *M. canis* อย่างไร?",
+   choices:["ไม่เรืองแสง Wood’s lamp","Anthropophilic","macroconidia รูปบิดเบี้ยว","ขึ้นบนข้าวแย่มาก","Endothrix"],
+   a:2,
+   why:"ชื่อ *distortum* มาจาก distorted macroconidia."},
+  {q:"*M. equinum* ต่างจาก *M. canis* เมื่อพิจารณาเพาะบนข้าวอย่างไร?",
+   choices:["*M. equinum* เจริญดีกว่า","*M. equinum* สร้าง macroconidia มาก","*M. canis* แสดงเพียงสีน้ำตาลหม่น","*M. equinum* มี minimal surface growth และน้ำตาลหม่น","ทั้งคู่ขึ้นแย่เท่ากัน"],
+   a:3,
+   why:"*M. equinum* ขึ้นน้อยมาก บางทีเห็นแค่ brown discoloration (ใช้แยกชนิด)."},
+  {q:"Moccasin tinea pedis มีลักษณะทางคลินิกอย่างไร?",
+   choices:["ติดเล็บเท่านั้น","ตุ่มน้ำระหว่างนิ้ว","hyperkeratotic ครอบคลุมฝ่าเท้า ส้น และด้านข้างเท้า","ติดเฉพาะนิ้วเท้า","พบเฉพาะผู้ป่วย AIDS"],
+   a:2,
+   why:"เป็น hyperkeratotic tinea ที่ครอบคลุมฝ่าเท้าทั้งผืน (moccasin foot)."},
+  {q:"เชื้อที่มีความสำคัญทางการแพทย์มนุษย์ร่วมกับ *T. rubrum* และ *E. floccosum* คือ?",
+   choices:["*M. gypseum*","*T. verrucosum*","*M. equinum*","*M. audouinii*","*T. ajelloi*"],
+   a:3,
+   why:"สามชนิดที่ถูกเน้น: *T. rubrum*, *M. audouinii*, *E. floccosum*."},
+
+  // Q51–Q60 Superficial mycoses อื่น ๆ
+  {q:"Tinea Versicolor มีชื่ออีกอย่างว่าอะไร?",
+   choices:["Tinea nigra","Black piedra","White piedra","Pityriasis versicolor","Tinea barbae"],
+   a:3,
+   why:"สองชื่อเดียวกัน: Tinea (Pityriasis) versicolor."},
+  {q:"Tinea Versicolor เกิดจากยีสต์ใดที่ปกติอยู่บนผิว?",
+   choices:["*Piedraia hortae*","*Hortaea werneckii*","*Trichosporon inkin*","*Malassezia furfur*","*Microsporum canis*"],
+   a:3,
+   why:"*Malassezia furfur* overgrowth ทำให้เกิดเกลื้อน."},
+  {q:"Tinea Nigra เกิดจากเชื้อใด?",
+   choices:["*Piedraia hortae*","*T. mentagrophytes*","*Trichosporon ovoides*","*Hortaea werneckii*","*Malassezia globosa*"],
+   a:3,
+   why:"สาเหตุคือ *Hortaea werneckii*."},
+  {q:"ลักษณะเด่นของ *Hortaea werneckii* คืออะไร?",
+   choices:["hyphae ไม่มีเม็ดสี","hyphae มีเม็ดสีน้ำตาล-มะกอกเข้ม และ two-celled conidia","ascospore มีหาง","arthrospore + blastoconidia ใส","macroconidia ผนังขรุขระ"],
+   a:1,
+   why:"เป็น dematiaceous (มีเม็ดสี) และมี two-celled conidia จำนวนมาก."},
+  {q:"Black piedra เป็นการติดเชื้อผิวเผินของเส้นผม และคำว่า 'piedra' แปลว่า 'หิน' ในภาษาอะไร?",
+   choices:["อังกฤษ","ฝรั่งเศส","สเปน","โปรตุเกส","ลาติน"],
+   a:2,
+   why:"Piedra = stone (สเปน)."},
+  {q:"Black piedra พบมากในภูมิภาคใด?",
+   choices:["ยุโรปเหนือ","อเมริกาเหนือส่วนบน","เขตร้อน เช่น อเมริกาใต้ตอนกลาง และเอเชียตะวันออกเฉียงใต้","ยุโรปตะวันตก","ตะวันออกกลางแห้งแล้ง"],
+   a:2,
+   why:"พบมากในเขตร้อน รวมถึง SE Asia."},
+  {q:"เชื้อสาเหตุของ Black piedra คือ?",
+   choices:["*Trichosporon inkin*","*Hortaea werneckii*","*Piedraia hortae*","*Malassezia furfur*","*T. mentagrophytes*"],
+   a:2,
+   why:"Black piedra = *Piedraia hortae*."},
+  {q:"บดตุ่ม Black piedra แล้วตรวจ KOH จะพบอะไรที่สื่อถึงระยะอาศัยเพศ?",
+   choices:["arthroconidia มาก","two-celled conidia","asci ขนาดใหญ่และ ascospores","hyphae ไม่มีเม็ดสี","spiral hyphae"],
+   a:2,
+   why:"พบ large oval asci และ ascospores (sexual stage)."},
+  {q:"White piedra เกิดจากเชื้อในสกุลใด?",
+   choices:["*Microsporum*","*Piedraia*","*Epidermophyton*","*Trichosporon*","*Hortaea*"],
+   a:3,
+   why:"White piedra = *Trichosporon spp.* เช่น *T. inkin*, *T. ovoides*."},
+  {q:"ข้อใดอธิบาย White piedra ได้ถูกต้องเมื่อเทียบกับ Black piedra?",
+   choices:["พบเฉพาะเส้นผมศีรษะ","ตุ่มสีดำแข็งมาก","hyphae มีเม็ดสีน้ำตาล","ตุ่มสีขาวถึงเหลือง นุ่ม และประกอบด้วย hyphae ไม่มีเม็ดสี","พบเฉพาะเขตร้อนชื้นเท่านั้น"],
+   a:3,
+   why:"White piedra: soft white–yellowish nodules; non-pigmented hyphae + arthrospores."},
+];
+
+
+  
+  const mcq2 = [
+];
+const TF = [];
+
+/* ---------- Tabs ---------- */
+const tabsEl = document.getElementById('tabs');
+const views = [
+  {id:'mode-mcq1',    title:`🧩 MCQ 1 (${mcq1.length} ข้อ)`},
+  {id:'mode-mcq2',    title:`🧩 MCQ 2 (${mcq2.length} ข้อ)`},
+  {id:'mode-tf',      title:`✅ True / False (${TF.length} ข้อ)`}
+];
+let activeTab = views[0].id;
+
+function renderTabs(){
+  tabsEl.innerHTML='';
+  views.forEach(v=>{
+    const b=document.createElement('button');
+    b.className='tab'+(v.id===activeTab?' active':'');
+    b.textContent=v.title;
+    b.onclick=()=>{ activeTab=v.id; updateView(); };
+    tabsEl.appendChild(b);
+  });
+}
+function updateView(){
+  views.forEach(v=>{
+    const el=document.getElementById(v.id);
+    if(!el) return;
+    (v.id===activeTab)?el.classList.remove('hide'):el.classList.add('hide');
+  });
+  renderTabs();
+}
+renderTabs(); updateView();
+
+function buildMCQMode(hostId, DATA){
+  const host=document.getElementById(hostId);
+  if(!host) return;
+
+  if(!DATA || DATA.length===0){
+    host.innerHTML = `<div class="qcard muted">ยังไม่มีคำถามในชุดนี้ — ใส่ที่ตัวแปร <b>${hostId==='mode-mcq1'?'mcq1':'mcq2'}</b></div>`;
+    return;
+  }
+
+  let order = shuffle(DATA.map((_,i)=>i));
+  let i=0, score=0; const total=order.length;
+
+  const hud=document.createElement('div'); hud.className='scorebox';
+  hud.innerHTML = `<div class="badge" id="${hostId}-prog">ข้อ 1 / ${total}</div>
+                   <div class="badge" id="${hostId}-score">คะแนน 0</div>
+                   <button class="secondary" id="${hostId}-restart">เริ่มใหม่/สุ่มใหม่</button>`;
+  host.innerHTML = "";           // ล้างก่อนวาง HUD + Q-card
+  host.appendChild(hud);
+
+  const qc=document.createElement('div'); qc.className='qcard'; host.appendChild(qc);
+
+  function renderQ(){
+    const item = DATA[order[i]];
+    // safety guard
+    if(!item || !Array.isArray(item.choices) || typeof item.a!=="number"){
+      qc.innerHTML = `<div class="warn">รูปแบบข้อมูลคำถามผิดพลาด (Q${i+1})</div>`;
+      return;
+    }
+
+    document.getElementById(`${hostId}-prog`).textContent = `ข้อ ${i+1} / ${total}`;
+    qc.innerHTML = `<div><b>Q${i+1}.</b> ${item.q}</div>`;
+
+    const box=document.createElement('div'); box.className='choices'; qc.appendChild(box);
+
+    // สุ่มช้อยส์พร้อมเก็บ "indexเดิม" ไว้ใน data-idx
+    const shuffled = shuffle(item.choices.map((c,idx)=>({c,idx})));
+    let locked=false;
+
+    shuffled.forEach(({c,idx})=>{
+      const div=document.createElement('div');
+      div.className='choice';
+      div.innerHTML=c;
+      div.dataset.idx = String(idx);   // <<< สำคัญ
+      box.appendChild(div);
+
+      div.onclick=()=>{
+        if(locked) return; locked=true;
+
+        const picked = Number(div.dataset.idx);  // <<< ใช้ index เดิมที่เก็บไว้
+        const ok = picked===item.a;
+        div.classList.add(ok?'correct':'wrong');
+        if(ok) score++;
+
+        // ทำสี “ตัวเลือกที่ถูกต้อง” ด้วย data-idx (ไม่พึ่ง innerHTML)
+        [...box.children].forEach(el=>{
+          if(Number(el.dataset.idx)===item.a) el.classList.add('correct');
+        });
+
+        const exp=document.createElement('div'); exp.className='answer';
+        exp.innerHTML=`<b>เฉลย:</b> ${item.choices[item.a]}<br><span class="muted">เหตุผล:</span> ${item.why||"-"}`;
+        qc.appendChild(exp);
+
+        const nx=document.createElement('div'); nx.style.marginTop='10px';
+        nx.innerHTML=`<button id="${hostId}-next">ถัดไป</button>`; qc.appendChild(nx);
+
+        document.getElementById(`${hostId}-score`).textContent=`คะแนน ${score}`;
+        document.getElementById(`${hostId}-next`).onclick=()=>{
+          i++;
+          if(i>=total){
+            qc.innerHTML=`<div class="row"><div class="badge">จบชุด MCQ</div><div class="badge">คะแนนรวม: ${score} / ${total}</div></div>`;
+          } else {
+            renderQ();
+          }
+        };
+      };
+    });
+  }
+
+  document.getElementById(`${hostId}-restart`).onclick=()=>{
+    order = shuffle(DATA.map((_,i)=>i));
+    i=0; score=0;
+    document.getElementById(`${hostId}-score`).textContent='คะแนน 0';
+    renderQ();
+  };
+
+  renderQ();
+}
+
+/* ---------- สร้างโหมด MCQ1 + MCQ2 ---------- */
+buildMCQMode('mode-mcq1', mcq1);
+buildMCQMode('mode-mcq2', mcq2);
+</script>
+</body>
+</html>
