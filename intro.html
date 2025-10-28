@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Yeast introduction and dimorphic fungi – ชุดแบบทดสอบ (TH)</title>
+<style>
+  :root{--bg:#0f172a;--card:#111827;--ink:#e5e7eb;--muted:#94a3b8;--accent:#22d3ee;--good:#22c55e;--bad:#ef4444;--warn:#f59e0b}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Inter,Helvetica,Arial,sans-serif;background:linear-gradient(180deg,#0b1220,#0e1526);color:var(--ink)}
+  header{position:sticky;top:0;background:#0b1220cc;backdrop-filter:blur(6px);border-bottom:1px solid #1f2937;z-index:10}
+  .wrap{max-width:1100px;margin:0 auto;padding:18px}
+  h1{font-size:clamp(20px,2.8vw,34px);margin:8px 0 2px}
+  .tabs{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+  .tab{padding:10px 14px;border:1px solid #1f2937;border-radius:10px;background:#0b1324;color:#cbd5e1;cursor:pointer}
+  .tab.active{border-color:#0ea5e9;background:#0b2436;box-shadow:0 0 0 2px #0ea5e933 inset;color:#e2e8f0}
+  .card{background:var(--card);border:1px solid #1f2937;border-radius:14px;padding:18px;margin:16px 0;box-shadow:0 10px 30px #0004}
+  .grid{display:grid;gap:12px}
+  .grid.cols-2{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+  .muted{color:var(--muted)}
+  select,button,input[type="radio"]{accent-color:#06b6d4}
+  select{width:100%;padding:8px 10px;border-radius:10px;border:1px solid #334155;background:#0b1320;color:#e2e8f0}
+  button{background:#0ea5e9;border:none;padding:10px 14px;border-radius:10px;color:#001018;font-weight:700;cursor:pointer}
+  button.secondary{background:#0b1728;color:#e2e8f0;border:1px solid #1f2937}
+  .pill{display:inline-block;padding:4px 10px;border-radius:999px;border:1px solid #1f2937;background:#0b1320;color:#a5b4fc;font-size:12px}
+  .row{display:flex;align-items:center;gap:8px}
+  .k{font-weight:700;color:#67e8f9}
+  .ok{color:var(--good)}
+  .ng{color:var(--bad)}
+  .warn{color:var(--warn)}
+  .qcard{border:1px dashed #334155;padding:14px;border-radius:12px}
+  .choices{display:grid;gap:8px;margin-top:10px}
+  .choice{padding:10px;border:1px solid #293241;border-radius:10px;cursor:pointer;background:#0a1120}
+  .choice.correct{border-color:#14532d;background:#052014}
+  .choice.wrong{border-color:#7f1d1d;background:#1a0b0b}
+  .hide{display:none}
+  .tag{font-size:11px;opacity:.9;color:#a5b4fc;margin-left:6px}
+  .answer{border-left:3px solid #334155;padding-left:10px;margin-top:8px;color:#cbd5e1}
+  .inline-kbd{display:inline-block;border:1px solid #334155;border-bottom-width:3px;padding:2px 6px;border-radius:6px;background:#0b1320;color:#e5e7eb;font:600 12px/1 system-ui}
+  .siteGrid{display:grid;grid-template-columns:1.6fr 1fr;gap:10px;align-items:center}
+  .siteGrid h4{margin:0}
+  .scorebox{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+  .badge{padding:6px 10px;border-radius:10px;background:#062334;border:1px solid #0ea5e9;color:#7dd3fc}
+  .mini{font-size:12px}
+  footer{opacity:.7;text-align:center;padding:26px}
+  details{background:#0b1320;border:1px solid #1f2937;border-radius:10px;padding:8px}
+  summary{cursor:pointer;color:#7dd3fc}
+</style>
+</head>
+<body>
+<header>
+  <div style="margin:10px 0;">
+    <a href="index.html" style="display:inline-block;padding:8px 14px;background:#0b2436;border:1px solid #0ea5e9;border-radius:10px;color:#7dd3fc;text-decoration:none;font-weight:600;">🏠กลับไปหน้าแรก</a>
+  </div>
+  <div class="wrap">
+    <h1>Yeast introduction and dimorphic fungi – ชุดแบบทดสอบ (ภาษาไทย)</h1>
+    <div class="muted">สี่โหมดในหน้าเดียว: · <span class="pill">MCQ 1</span> · <span class="pill">MCQ 2</span> · <span class="pill">True/False</span></div>
+    <div class="tabs" id="tabs"></div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section id="mode-mcq1" class="card hide"></section>
+  <section id="mode-mcq2" class="card hide"></section>
+  <section id="mode-tf" class="card hide"></section>
+  <section class="card">
+    <details>
+      <summary>📝 วิธีใช้</summary>
+      <ul>
+        <li>MCQ แยกเป็นสองชุด: <b>MCQ 1</b> และ <b>MCQ 2</b></li>
+      </ul>
+    </details>
+  </section>
+</main>
+
+<footer class="muted">© 2025 – Vet Microbiology Drill</footer>
+
+<script defer>
+/* ---------- utils ---------- */
+function shuffle(arr){ const a=arr.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]} return a; }
+
+
+/* ---------- MCQ datasets: ใช้ชื่อ mcq1/mcq2 เท่านั้น ---------- */
+/***********************
+ * MCQ — Yeasts & Dimorphic Fungi (Verified from slides only)
+ * Scope:
+ *  - Pathogenic yeasts: Malassezia, Candida, Cryptococcus
+ *  - Thermal dimorphic fungi: Histoplasma, Talaromyces marneffei, Sporothrix
+ * Format: 5 choices, a = correct index, why = short rationale
+ ***********************/
+ const mcq1 = [
+/* ==== Integrated MCQ set (35 ข้อ) — ครอบคลุม Yeasts & Dimorphic fungi ==== */
+
+/* A. Malassezia: ลักษณะเด่น + ปัจจัยเสี่ยง + ตำแหน่ง */
+{q:"ข้อใดรวม ‘ลักษณะเด่นของ Malassezia’ กับ ‘บริเวณ/ปัจจัยเสี่ยงบนสุนัข’ ได้ถูกต้องที่สุด?",
+ choices:[
+  "ต้องการไนโตรเจนสูง; พบเด่นที่ฝ่าเท้าในอากาศแห้ง",
+  "lipid-dependency (ส่วนใหญ่); ชอบบริเวณชื้น/skin folds/หู และสัมพันธ์โรคผิว/ฮอร์โมน",
+  "capsule หนา; ชอบผิวแห้ง",
+  "urease สูง; ชอบบริเวณกระจกตา",
+  "ไม่ต้องการไขมัน; ชอบลิ้น"
+ ],
+ a:1, why:"Malassezia ส่วนใหญ่ต้องไขมันและชอบบริเวณชื้น/skin folds/หู โดยเฉพาะมีโรคพื้นฐาน/ฮอร์โมน"},
+
+{q:"การเพาะเลี้ยงและภาพจุลทรรศน์ที่ ‘จับคู่’ กับ Malassezia dermatitis ได้ครบถ้วนที่สุดคือ",
+ choices:[
+  "SDA มาตรฐานเสมอ; KOH เห็น hyphae septate ยาว",
+  "SDA เสริมไขมัน; เทปสไลด์เห็น broad-based budding จำนวนมาก",
+  "CGB agar; India ink ให้ halo",
+  "DTM; Wood’s lamp เขียว",
+  "MAC agar; germ tube 3 ชม."
+ ],
+ a:1, why:"หลายสปีชีส์ต้องเสริมไขมัน และเทปสไลด์จะเห็น broad-based budding"},
+
+{q:"ภาพ PV (‘spaghetti & meatballs’) กับตัวอย่าง/วิธีเก็บใด ‘ครบคู่’ ถูกต้อง",
+ choices:[
+  "เลือด EDTA + India ink",
+  "skin scale/เทปสไลด์จากรอยโรค + KOH",
+  "CSF + CHROMagar",
+  "ปัสสาวะ + DTM",
+  "น้ำลาย + Ziehl–Neelsen"
+ ],
+ a:1, why:"PV ใช้เกล็ดผิว/เทปสไลด์ + KOH เห็น yeast + short hyphae"},
+
+/* B. Candida: polymorphism + germ tube + Dalmau + CHROMagar + risk */
+{q:"ชุดใดสรุป ‘การจำแนก Candida เบื้องต้น’ ได้ดีที่สุด",
+ choices:[
+  "India ink → urease → oxidase",
+  "germ tube/CHROMagar สกรีน → ตามด้วย assimilation/fermentation (API 20C AUX)",
+  "CGB → Galactomannan",
+  "Ziehl–Neelsen → β-glucan assay",
+  "DTM → oxidase"
+ ],
+ a:1, why:"แนวพื้นฐาน: สกรีนด้วย germ tube/CHROMagar แล้วค่อย panel น้ำตาล"},
+
+{q:"จับคู่ morphology/การทดสอบ ที่ระบุ ‘C. albicans’ ได้แม่นสุด",
+ choices:[
+  "India ink : halo หนา",
+  "Dalmau (cornmeal+Tween) พบ chlamydoconidia ปลายสาย",
+  "CGB test เป็นบวก",
+  "broad-based budding เด่น",
+  "ไม่มี hyphae ใด ๆ"
+ ],
+ a:1, why:"Dalmau ของ C. albicans จะเห็น chlamydoconidia"},
+
+{q:"ข้อใด ‘รวม’ องค์ความรู้เรื่อง virulence และ clinical relevance ของ Candida ได้ถูกต้องที่สุด",
+ choices:[
+  "capsule หนามาก; ติดทางอากาศ",
+  "adhesin + hyphae + secreted hydrolases ช่วยบุกรุก; biofilm ทำให้ยึดเกาะอุปกรณ์และดื้อยา → nosocomial BSI",
+  "flagella เป็นหลัก; vector-borne",
+  "melanin สูง; India ink บวก",
+  "urease บังคับ; CGB บวก"
+ ],
+ a:1, why:"ปัจจัยบุกรุกหลัก + biofilm เชื่อมกับ candidemia nosocomial"},
+
+{q:"สถานการณ์ใด ‘ครอบคลุม’ risk และหลักฐาน candidemia ได้เหมาะสมที่สุด",
+ choices:[
+  "ออกกำลังกายมาก; KOH ผิวหนังบวก",
+  "อุปกรณ์ในหลอดเลือด + broad antibiotics + ภูมิอ่อนแอ; blood culture ได้ยีสต์ซ้ำสัมพันธ์อาการ",
+  "วิตามิน A เกิน; India ink บวก",
+  "บาดเจ็บกีฬา; CrAg บวก",
+  "ท้องเสีย; DTM เปลี่ยนสี"
+ ],
+ a:1, why:"triad ที่พบบ่อย + blood culture ซ้ำพร้อมคลินิก"},
+
+{q:"ข้อใด ‘รวม’ การสกรีนช่องปากและตัวชี้วัดแลปของ Candida ได้ถูกต้อง",
+ choices:[
+  "KOH/Gram พบ yeast+pseudohyphae; BTB ใช้ในชุดหมักน้ำตาล",
+  "India ink; mucicarmine",
+  "Ziehl–Neelsen; oxidase",
+  "CGB; urease",
+  "DTM; Wood’s lamp"
+ ],
+ a:0, why:"ตรวจคราบด้วย KOH/Gram; BTB เป็นตัวชี้วัด pH ในการหมักน้ำตาล"},
+
+/* C. Cryptococcus: capsule/melanin/urease + India ink/CrAg + แหล่งสิ่งแวดล้อม */
+{q:"แพ็กความรู้ Cryptococcus ที่ ‘ครบแกน’ มากที่สุดคือ",
+ choices:[
+  "germ tube; flagella; India ink",
+  "capsule (GXM) + melanin (laccase) + urease; India ink halo; CrAg LFA ไว/จำเพาะ",
+  "β-lactamase; CHROMagar",
+  "elastase; DTM",
+  "oxidase; Wood’s lamp"
+ ],
+ a:1, why:"สาม virulence หลัก + India ink + CrAg เป็นหัวใจการวินิจฉัย"},
+
+{q:"แหล่งสิ่งแวดล้อมและแอนตี้บอดีแอนติเจนที่ ‘คู่กัน’ ถูกต้อง",
+ choices:[
+  "neoformans ↔ eucalyptus; ตรวจด้วย Galactomannan",
+  "neoformans ↔ pigeon droppings; ตรวจด้วย CrAg LFA",
+  "gattii ↔ pigeon droppings; ตรวจด้วย β-glucan",
+  "ทั้งคู่ ↔ น้ำจืด; ตรวจด้วย procalcitonin",
+  "ทั้งคู่ ↔ ดินทรายร้อน; ตรวจด้วย oxidase"
+ ],
+ a:1, why:"neoformans มักเชื่อม pigeon droppings; CrAg LFA ใช้กว้าง"},
+
+{q:"‘อนุภาคติดเชื้อ + การข้าม BBB’ ของ Cryptococcus ที่จัดชุดได้ถูกต้อง",
+ choices:[
+  "macroconidia + hyaluronidase",
+  "basidiospore/yeast ขนาดเล็กสูดดมได้ + urease",
+  "arthroconidia + coagulase",
+  "ascospore ใหญ่ + elastase",
+  "zoospore + DNase"
+ ],
+ a:1, why:"ขนาดเล็กสูดดมเข้าปอด; urease เชื่อมกับการแพร่สู่ CNS"},
+
+{q:"ชิ้นเนื้อ/สีย้อม/ข้อควรระวังในเพาะเชื้อของ Cryptococcus ที่ ‘บูรณาการ’ ครบ",
+ choices:[
+  "GMS/PAS บวก; mucicarmine ย้อมแคปซูลชมพู-แดง; หลีกเลี่ยง cycloheximide ในสื่อ",
+  "Ziehl–Neelsen เด่น; เติม cycloheximide สูง",
+  "India ink ชิ้นเนื้อเท่านั้น; ใช้ DTM",
+  "Fontana–Masson ไม่เกี่ยว; ใช้ MAC",
+  "Warthin–Starry เด่น; ใช้ oxidase"
+ ],
+ a:0, why:"GMS/PAS/มิวซิคาร์ไมน์เหมาะ; cycloheximide ยับยั้งการเจริญ"},
+
+/* D. Dimorphic fungi: นิยาม + เส้นทางรับเชื้อ + endemic + lab safety */
+{q:"ข้อใด ‘สรุปนิยาม + เส้นทางติดเชื้อหลัก’ ของ thermal dimorphism ได้ครบ",
+ choices:[
+  "สิ่งแวดล้อมเป็น yeast/ใน host เป็น mould; ingestion",
+  "สิ่งแวดล้อมเป็น mould@≈25°C/ใน host เป็น yeast@≈37°C; inhalation ของ microconidia",
+  "ทั้งสองเฟสเป็น yeast; sexual contact",
+  "เฟสเดียวเป็น mould; vector-borne",
+  "สิ่งแวดล้อมเป็น spherule; ingestion"
+ ],
+ a:1, why:"phase conversion ตามอุณหภูมิ + สูดดมจากสิ่งแวดล้อม"},
+
+{q:"จับคู่ ‘สปีชีส์–เขตระบาด/ทางรับเชื้อ’ ของ systemic dimorph ได้ดีที่สุด",
+ choices:[
+  "Histoplasma ↔ มูลนก/ค้างคาว/สูดดม; T. marneffei ↔ เอเชียตอ./ใต้จีน; Sporothrix ↔ บาดแผลพืช",
+  "Histoplasma ↔ ingestion; T. marneffei ↔ ทะเลทราย; Sporothrix ↔ ละอองอากาศ",
+  "Histoplasma ↔ ยุง; T. marneffei ↔ ยุโรปเหนือ; Sporothrix ↔ น้ำ",
+  "ทั้งหมด ↔ คนสู่คน",
+  "ทั้งหมด ↔ vector-borne"
+ ],
+ a:0, why:"สามสปีชีส์ตัวอย่างในสไลด์พร้อมเส้นทางและ endemic ที่ถูกต้อง"},
+
+{q:"แนวปฏิบัติในห้องแล็บที่ ‘สะท้อนความเสี่ยง dimorphic’ ถูกต้องที่สุด",
+ choices:[
+  "เปิดจานบนโต๊ะโล่ง; เป่าลมให้แห้ง",
+  "ทำงานใน BSC; ติดฉลากเตือน; หลีกเลี่ยง aerosol",
+  "เขย่าจานให้สปอร์ฟุ้งแล้วปิดทันที",
+  "ใช้ MAC เท่านั้น",
+  "ไม่ต้องระบุความเสี่ยงขณะส่งตัวอย่าง"
+ ],
+ a:1, why:"ลด aerosol และใช้ตู้ชีวนิรภัย"},
+
+{q:"หลักฐานยืนยัน ‘dimorphism’ ในแลปที่แม่นสุด",
+ choices:[
+  "CHROMagar ให้สี",
+  "India ink ให้ halo",
+  "phase conversion: mould@25°C ↔ yeast@37°C",
+  "β-glucan assay",
+  "oxidase"
+ ],
+ a:2, why:"การเปลี่ยนเฟสด้วยอุณหภูมิเป็น hallmark"},
+
+/* E. Clinical vignettes แบบบูรณาการ */
+{q:"ผู้ป่วยทำงานในถ้ำ/โรงนก ไข้-ไอ-รังสีทรวงอกมี nodules กระจาย; อีกกรณีคือผู้ป่วย HIV มีเยื่อหุ้มสมองอักเสบ India ink ให้ halo. ข้อใดจัด ‘เชื้อ–การทดสอบ’ ได้ถูกต้องทั้งสองเคส",
+ choices:[
+  "Histoplasma ↔ India ink; Cryptococcus ↔ Galactomannan",
+  "Histoplasma ↔ การเพาะจากทางหายใจ/ความปลอดภัย BSC; Cryptococcus ↔ CrAg LFA/India ink",
+  "Histoplasma ↔ CGB; Cryptococcus ↔ DTM",
+  "Histoplasma ↔ Wood’s lamp; Cryptococcus ↔ Ziehl–Neelsen",
+  "Histoplasma ↔ oxidase; Cryptococcus ↔ BTB"
+ ],
+ a:1, why:"Histo: สิ่งแวดล้อม/หายใจ+lab safety; Crypto: India ink/CrAg"},
+
+{q:"คนสวนโดนหนามตำ → รอยโรคไล่ตามท่อน้ำเหลือง; อีกเคสคือแมวมีแผลผิวหนังกระจาย. สรุปดีที่สุดคือ",
+ choices:[
+  "Sporothrix schenckii (lymphocutaneous); แมวอาจกระจายได้ โดยเฉพาะภูมิบกพร่อง",
+  "T. marneffei; แมวเป็น host เฉพาะ",
+  "Malassezia; ลามตามท่อน้ำเหลืองเสมอ",
+  "Histoplasma; แพร่ทางบาดแผลเสมอ",
+  "Candida; vector-borne"
+ ],
+ a:0, why:"sporo implantation/lymphocutaneous; แมวอาจ disseminate"},
+
+{q:"สุนัข otitis externa เรื้อรัง เทปสไลด์เห็น broad-based budding มาก; อีกเคสคือสุนัข greasy dermatitis+paronychia. การจัดการเบื้องต้นที่ ‘คลุมทั้งสองเคส’",
+ choices:[
+  "ยาปฏิชีวนะเดี่ยว",
+  "ยาต้านราเฉพาะที่/ระบบ + จัดการปัจจัยพื้นฐาน (ความชื้น/โรคผิว/ฮอร์โมน)",
+  "งดรักษา",
+  "สเตียรอยด์เดี่ยว",
+  "ตรวจ procalcitonin"
+ ],
+ a:1, why:"แกนคือจัดการ Malassezia และปัจจัยเอื้อร่วม"},
+
+{q:"ช่องปาก: คราบขาวลอกได้บางส่วน + KOH/Gram พบ yeast/pseudohyphae; อีกกรณีคือ candiduria จากสายคาเทเทอร์. การตีความ/จัดการรวมที่ถูกต้อง",
+ choices:[
+  "ทั้งสองต้องให้ยาเสมอ",
+  "ทั้งสองควรพิจารณาคลินิก; candiduriaประเมิน colonization vs infection/คาเทเทอร์ก่อน",
+  "ทั้งสองคือการปนเปื้อนเสมอ",
+  "ทั้งสองคือ CM",
+  "ต้อง India ink ในทั้งสอง"
+ ],
+ a:1, why:"ตีความตามบริบทคลินิก โดยเฉพาะ candiduria"},
+
+{q:"PV vs Malassezia dermatitis: ข้อใดสรุป ‘วิธีตรวจ/ภาพจุลทรรศน์’ ได้ครบและต่างกันชัด",
+ choices:[
+  "PV: India ink; Dermatitis: CHROMagar",
+  "PV: KOH เห็น yeast+short hyphae; Dermatitis: เทปสไลด์เห็น broad-based budding มาก",
+  "ทั้งคู่ต้อง CrAg",
+  "ทั้งคู่ไม่เห็นยีสต์",
+  "ทั้งคู่เป็น dermatophyte"
+ ],
+ a:1, why:"เทคนิคและภาพที่ใช้จำแนกแตกต่างกัน"},
+
+/* F. Quick contrasts & LO reinforcement */
+{q:"จับคู่สรุป (ก) Malassezia — (ข) Candida — (ค) Cryptococcus ได้ครบและตรงที่สุด",
+ choices:[
+  "(ก) India ink; (ข) germ tube; (ค) lipid-dependent",
+  "(ก) lipid-dependent; (ข) polymorphic; (ค) encapsulated/urease+",
+  "(ก) polymorphic; (ข) encapsulated; (ค) lipid-dependent",
+  "(ก) CGB+; (ข) urease+; (ค) germ tube",
+  "(ก) melaninสูง; (ข) CGB+; (ค) gelatinase"
+ ],
+ a:1, why:"คีย์เวิร์ดคู่จำจากสไลด์"},
+
+{q:"CHROMagar Candida + API 20C AUX ‘ทำงานร่วมกัน’ อย่างไรในการระบุชนิด",
+ choices:[
+  "ทั้งคู่เป็นยาปฏิชีวนะ",
+  "แยกสีเบื้องต้นด้วย CHROMagar แล้วคอนเฟิร์มด้วย assimilation panel ของ API 20C AUX",
+  "ทั้งคู่ย้อม capsule",
+  "ทั้งคู่ตรวจ urease",
+  "ทั้งคู่ตรวจ oxidase"
+ ],
+ a:1, why:"workflow สกรีน → คอนเฟิร์ม"},
+
+{q:"มุมสาธารณสุขของ dimorphic fungi ที่ ‘เชื่อมกับมาตรการพื้นที่เสี่ยง’ ได้ถูกต้อง",
+ choices:[
+  "คนสู่คนเป็นหลัก; ใช้แอลกอฮอล์ทั่วพื้นที่",
+  "สิ่งแวดล้อมเป็นแหล่ง; คุมฝุ่น/ทำพื้นให้ชื้น/สวมหน้ากากในโรงเรือน/ถ้ำ",
+  "เวกเตอร์แมลงเป็นหลัก",
+  "ทะเลน้ำเค็มเป็นแหล่งหลัก",
+  "ไม่ต้องแจ้งความเสี่ยงในการส่งตัวอย่าง"
+ ],
+ a:1, why:"ลด aerosol สปอร์จากสิ่งแวดล้อม"},
+
+{q:"T. marneffei: ‘สองประเด็น’ สำคัญที่มักถูกถามคู่กัน",
+ choices:[
+  "capsule หนา + India ink",
+  "เอเชียตะวันออกเฉียงใต้/จีนใต้ (endemic) + thermal dimorphism (mould@25°C/yeast-like@37°C)",
+  "pigeon droppings + CGB",
+  "flagella + vector",
+  "arthroconidia + Wood’s lamp"
+ ],
+ a:1, why:"เขตระบาดในสไลด์ + คุณสมบัติ dimorphic"},
+
+{q:"Histoplasma: ‘สภาพแวดล้อม + การก่อโรค’ ที่ควรถามคู่กัน",
+ choices:[
+  "น้ำพุร้อน + ingestion",
+  "มูลนก/ค้างคาว + สูดดม microconidia → macrophage กลืนและพาแพร่",
+  "ทะเลทราย + ยุง",
+  "ป่าหิมะ + transplacental",
+  "น้ำกร่อย + sexual"
+ ],
+ a:1, why:"environmental acquisition + macrophage-mediated spread"},
+
+{q:"สีพิเศษ ‘คู่จำ’ ในชิ้นเนื้อสำหรับ Cryptococcus",
+ choices:[
+  "mucicarmine ย้อมเมลานิน; Fontana–Masson ย้อมแคปซูล",
+  "mucicarmine ย้อมแคปซูลชมพู-แดง; Fontana–Masson ย้อมเมลานินดำ",
+  "GMS ย้อมแคปซูล; PAS ย้อมเมลานิน",
+  "Ziehl–Neelsen ย้อมแคปซูล",
+  "Warthin–Starry ย้อมเมลานิน"
+ ],
+ a:1, why:"mucicarmine ↔ capsule; Fontana–Masson ↔ melanin"},
+
+{q:"เหตุใด dimorphic fungi บางชนิดจัดเป็น primary pathogens (สรุป LO)",
+ choices:[
+  "ติดเฉพาะโฮสต์อ่อนแอ",
+  "มี thermal switch + กลไกหลบภูมิ ทำให้ติดได้ในโฮสต์ปกติ",
+  "ต้องพึ่งแบคทีเรีย",
+  "ไม่เกี่ยวระบบหายใจ",
+  "จำกัดเฉพาะเล็บ"
+ ],
+ a:1, why:"ความสามารถเปลี่ยนเฟสและ virulence ทำให้ก่อโรคในโฮสต์ปกติได้"},
+
+{q:"Malassezia ‘เลือกผิวสัตว์เลี้ยงลูกด้วยนม’ เพราะเหตุใด (สรุปกลไก)",
+ choices:[
+  "ต้องการ cellulose",
+  "อาศัยไขมันจากซีบัม + เอนไซม์ lipase/phospholipase/proteinase",
+  "ต้องการเกลือต่ำมาก",
+  "capsule หนา",
+  "ต้องการอุณหภูมิต่ำมาก"
+ ],
+ a:1, why:"ใช้ไขมันผิวเป็นพลังงานและยึดเกาะ"},
+
+{q:"Candida ‘polymorphism + thigmotropism’ เชื่อมโยงกับการบุกรุกอย่างไร",
+ choices:[
+  "หยุดการยึดเกาะ",
+  "ช่วยยึดเกาะ/เลี้ยวเลาะบนผิวและเปลี่ยนเป็น hyphae บุกรุกเยื่อบุ",
+  "ทำให้ capsule หนา",
+  "ทำให้ India ink บวก",
+  "สร้าง exotoxin แรง"
+ ],
+ a:1, why:"สองพฤติกรรมสนับสนุน invasion และการแพร่บนพื้นผิว"},
+
+{q:"สรุปภาพรวม Cryptococcus ใน CNS ที่ต้องจำเป็นชุดเดียว",
+ choices:[
+  "India ink ลบ; β-glucan สูง; MAC",
+  "India ink พบ halo; CrAg LFA ไว/จำเพาะ; เพาะเลี่ยง cycloheximide",
+  "CHROMagar ให้สี; oxidase บวก",
+  "Galactomannan เด่น; DTM",
+  "Ziehl–Neelsen เด่น; Wood’s lamp"
+ ],
+ a:1, why:"สามองค์ประกอบหลักของการวินิจฉัย CM ตามสไลด์"},
+
+{q:"มาตรการชุมชนลดความเสี่ยง Histoplasma (สรุปพร้อมกับ lab safety)",
+ choices:[
+  "กวาดฝุ่นแห้งแรง ๆ; เปิดจานเพาะในห้องโล่ง",
+  "ทำพื้นให้ชื้น/คุมฝุ่น/สวมหน้ากาก; ทำงาน dimorphic ใน BSC",
+  "ใช้แอลกอฮอล์พ่นอากาศ; เขย่าจานให้ฟุ้ง",
+  "ไม่ต้องติดฉลากเตือน",
+  "ส่งตัวอย่างโดยไม่ระบุความเสี่ยง"
+ ],
+ a:1, why:"คุม aerosol ทั้งระดับชุมชนและแล็บ"},
+
+{q:"การจำแนก PV vs dermatophyte ด้วย KOH และ ‘ตำแหน่งรอยโรค’ ที่เหมาะสม",
+ choices:[
+  "PV: hyphae ยาว; ลำตัว; Dermatophyte: yeast+short hyphae; หนังศีรษะ",
+  "PV: yeast+short hyphae บนลำตัว/คอ; Dermatophyte: hyphae septate ยาว (มักเส้นขน/ขอบรอยโรค)",
+  "ทั้งคู่เหมือนกัน",
+  "ทั้งคู่ต้อง India ink",
+  "ทั้งคู่ต้อง CrAg"
+ ],
+ a:1, why:"ทั้งภาพ KOH และตำแหน่งที่พบบ่อยต่างกัน"},
+
+{q:"Candida ใน ICU: ‘risk → prevention/interpretation’ ที่เหมาะสุด",
+ choices:[
+  "ให้ยาทุกคนเชิงป้องกัน",
+  "ประเมิน/ลด device ที่ไม่จำเป็น + เฝ้าระวัง broad-spectrum + ตีความผลเลือดร่วมคลินิก",
+  "พึ่ง CrAg อย่างเดียว",
+  "ใช้ India ink เลือด",
+  "ดู BTB อย่างเดียว"
+ ],
+ a:1, why:"ลดปัจจัยเสี่ยงและใช้หลักฐานทางคลินิกร่วมเพาะเลือด"},
+
+{q:"T. marneffei ในผู้ป่วยภูมิบกพร่อง: ‘เพาะแยก/แสดง dimorphism’ ที่เหมาะ",
+ choices:[
+  "ไม่โตบน SDA; ใช้ MAC",
+  "mould@25°C ↔ yeast-like@37°C; ปฏิบัติใน BSC/ติดฉลากเตือน",
+  "ต้อง 45°C",
+  "ใช้ cycloheximide สูง",
+  "India ink เท่านั้น"
+ ],
+ a:1, why:"phase conversion + lab safety"},
+
+{q:"สรุป LO: ทำไมการเข้าใจ dimorphism ช่วย ‘งานคลินิกและแล็บ’",
+ choices:[
+  "เลือกยาปฏิชีวนะดีขึ้น",
+  "ออกแบบการเก็บตัวอย่าง/ความปลอดภัย และตีความเพาะเลี้ยงเฟสได้ถูกต้อง",
+  "พยากรณ์ไวรัสดีขึ้น",
+  "คัดกรองพยาธิตัวแบน",
+  "รักษาโรคพืช"
+ ],
+ a:1, why:"รู้ phase conversion & เส้นทางติดเชื้อ → ตัดสินใจเก็บ/ส่ง/เพาะอย่างปลอดภัยและถูกต้อง"}
+];
+
+
+  
+  const mcq2 = [
+];
+const TF = [];
+
+/* ---------- Tabs ---------- */
+const tabsEl = document.getElementById('tabs');
+const views = [
+  {id:'mode-mcq1',    title:`🧩 MCQ 1 (${mcq1.length} ข้อ)`},
+  {id:'mode-mcq2',    title:`🧩 MCQ 2 (${mcq2.length} ข้อ)`},
+  {id:'mode-tf',      title:`✅ True / False (${TF.length} ข้อ)`}
+];
+let activeTab = views[0].id;
+
+function renderTabs(){
+  tabsEl.innerHTML='';
+  views.forEach(v=>{
+    const b=document.createElement('button');
+    b.className='tab'+(v.id===activeTab?' active':'');
+    b.textContent=v.title;
+    b.onclick=()=>{ activeTab=v.id; updateView(); };
+    tabsEl.appendChild(b);
+  });
+}
+function updateView(){
+  views.forEach(v=>{
+    const el=document.getElementById(v.id);
+    if(!el) return;
+    (v.id===activeTab)?el.classList.remove('hide'):el.classList.add('hide');
+  });
+  renderTabs();
+}
+renderTabs(); updateView();
+
+function buildMCQMode(hostId, DATA){
+  const host=document.getElementById(hostId);
+  if(!host) return;
+
+  if(!DATA || DATA.length===0){
+    host.innerHTML = `<div class="qcard muted">ยังไม่มีคำถามในชุดนี้ — ใส่ที่ตัวแปร <b>${hostId==='mode-mcq1'?'mcq1':'mcq2'}</b></div>`;
+    return;
+  }
+
+  let order = shuffle(DATA.map((_,i)=>i));
+  let i=0, score=0; const total=order.length;
+
+  const hud=document.createElement('div'); hud.className='scorebox';
+  hud.innerHTML = `<div class="badge" id="${hostId}-prog">ข้อ 1 / ${total}</div>
+                   <div class="badge" id="${hostId}-score">คะแนน 0</div>
+                   <button class="secondary" id="${hostId}-restart">เริ่มใหม่/สุ่มใหม่</button>`;
+  host.innerHTML = "";           // ล้างก่อนวาง HUD + Q-card
+  host.appendChild(hud);
+
+  const qc=document.createElement('div'); qc.className='qcard'; host.appendChild(qc);
+
+  function renderQ(){
+    const item = DATA[order[i]];
+    // safety guard
+    if(!item || !Array.isArray(item.choices) || typeof item.a!=="number"){
+      qc.innerHTML = `<div class="warn">รูปแบบข้อมูลคำถามผิดพลาด (Q${i+1})</div>`;
+      return;
+    }
+
+    document.getElementById(`${hostId}-prog`).textContent = `ข้อ ${i+1} / ${total}`;
+    qc.innerHTML = `<div><b>Q${i+1}.</b> ${item.q}</div>`;
+
+    const box=document.createElement('div'); box.className='choices'; qc.appendChild(box);
+
+    // สุ่มช้อยส์พร้อมเก็บ "indexเดิม" ไว้ใน data-idx
+    const shuffled = shuffle(item.choices.map((c,idx)=>({c,idx})));
+    let locked=false;
+
+    shuffled.forEach(({c,idx})=>{
+      const div=document.createElement('div');
+      div.className='choice';
+      div.innerHTML=c;
+      div.dataset.idx = String(idx);   // <<< สำคัญ
+      box.appendChild(div);
+
+      div.onclick=()=>{
+        if(locked) return; locked=true;
+
+        const picked = Number(div.dataset.idx);  // <<< ใช้ index เดิมที่เก็บไว้
+        const ok = picked===item.a;
+        div.classList.add(ok?'correct':'wrong');
+        if(ok) score++;
+
+        // ทำสี “ตัวเลือกที่ถูกต้อง” ด้วย data-idx (ไม่พึ่ง innerHTML)
+        [...box.children].forEach(el=>{
+          if(Number(el.dataset.idx)===item.a) el.classList.add('correct');
+        });
+
+        const exp=document.createElement('div'); exp.className='answer';
+        exp.innerHTML=`<b>เฉลย:</b> ${item.choices[item.a]}<br><span class="muted">เหตุผล:</span> ${item.why||"-"}`;
+        qc.appendChild(exp);
+
+        const nx=document.createElement('div'); nx.style.marginTop='10px';
+        nx.innerHTML=`<button id="${hostId}-next">ถัดไป</button>`; qc.appendChild(nx);
+
+        document.getElementById(`${hostId}-score`).textContent=`คะแนน ${score}`;
+        document.getElementById(`${hostId}-next`).onclick=()=>{
+          i++;
+          if(i>=total){
+            qc.innerHTML=`<div class="row"><div class="badge">จบชุด MCQ</div><div class="badge">คะแนนรวม: ${score} / ${total}</div></div>`;
+          } else {
+            renderQ();
+          }
+        };
+      };
+    });
+  }
+
+  document.getElementById(`${hostId}-restart`).onclick=()=>{
+    order = shuffle(DATA.map((_,i)=>i));
+    i=0; score=0;
+    document.getElementById(`${hostId}-score`).textContent='คะแนน 0';
+    renderQ();
+  };
+
+  renderQ();
+}
+
+/* ---------- สร้างโหมด MCQ1 + MCQ2 ---------- */
+buildMCQMode('mode-mcq1', mcq1);
+buildMCQMode('mode-mcq2', mcq2);
+</script>
+</body>
+</html>
